@@ -20,7 +20,7 @@ const STAGES: [StageId, string][] = [
   ["github", "GitHub ingestion"],
   ["osv", "OSV.dev lookup"],
   ["scan", "Reachability scan"],
-  ["triage", "AI triage"],
+  ["triage", "Finding Analysis"],
 ];
 
 function Elapsed({ since }: { since: number }) {

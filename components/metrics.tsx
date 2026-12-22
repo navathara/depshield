@@ -90,7 +90,7 @@ export function Metrics({ result }: { result: TriageResult | null }) {
               ))}
             </dl>
             <dl className="grid grid-cols-3 gap-2 border-t pt-2">
-              {([["Packages", result?.totalDeps], ["Advisories", result?.totalAdvisories], ["Triaged", result && items.length]] as const).map(([k, v]) => (
+              {([["Packages", result?.totalDeps], ["Advisories", result?.totalAdvisories], ["Reviewed", result && items.length]] as const).map(([k, v]) => (
                 <div key={k} className="min-w-0">
                   <dt className="eyebrow truncate tracking-[0.08em]!">{k}</dt>
                   <dd className="font-mono text-base">{value(v ?? 0)}</dd>
@@ -105,7 +105,7 @@ export function Metrics({ result }: { result: TriageResult | null }) {
         title="Severity"
         aside={
           <span className="eyebrow flex gap-3">
-            <span className="flex items-center gap-1"><span className="size-2 bg-(--mark)" />Triaged</span>
+            <span className="flex items-center gap-1"><span className="size-2 bg-(--mark)" />Reviewed</span>
             <span className="flex items-center gap-1"><span className="size-2 bg-(--signal)" />Reachable</span>
           </span>
         }
@@ -116,7 +116,7 @@ export function Metrics({ result }: { result: TriageResult | null }) {
             const all = items.filter((x) => x.severity === sev);
             const hot = all.filter((x) => x.reachability === "REACHABLE").length;
             return (
-              <div key={sev} className="flex items-center gap-3 text-xs" title={`${sev}: ${hot} reachable of ${all.length} triaged`}>
+              <div key={sev} className="flex items-center gap-3 text-xs" title={`${sev}: ${hot} reachable of ${all.length} reviewed`}>
                 <span className="w-16 text-muted-foreground capitalize">{sev.toLowerCase()}</span>
                 <div className="relative h-2 flex-1 bg-muted">
                   {[{ n: all.length, c: "bg-(--mark)" }, { n: hot, c: "bg-(--signal)" }].map((b) => (

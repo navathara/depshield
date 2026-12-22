@@ -52,9 +52,9 @@
   --signal: #e11d48;
   --amber: #d97706;
   --emerald: #059669;
-  --grid: rgba(24, 24, 27, 0.055);
-  --grid-hot: rgba(225, 29, 72, 0.22);
-  --glow: rgba(225, 29, 72, 0.06);
+  --glow: rgba(225, 29, 72, 0.075);
+  --glow-soft: rgba(225, 29, 72, 0.04);
+  --grain: 0.025;
   --spot: rgba(225, 29, 72, 0.07);
   --tok-k: #be123c;
   --tok-s: #047857;
@@ -79,9 +79,9 @@
   --signal: #f43f5e;
   --amber: #f59e0b;
   --emerald: #10b981;
-  --grid: rgba(255, 255, 255, 0.035);
-  --grid-hot: rgba(244, 63, 94, 0.28);
-  --glow: rgba(244, 63, 94, 0.09);
+  --glow: rgba(190, 18, 60, 0.16);
+  --glow-soft: rgba(190, 18, 60, 0.075);
+  --grain: 0.035;
   --spot: rgba(244, 63, 94, 0.085);
   --tok-k: #fb7185;
   --tok-s: #6ee7b7;
@@ -99,19 +99,18 @@
 .tok-k { color: var(--tok-k); } .tok-s { color: var(--tok-s); } .tok-c { color: var(--tok-c); } .tok-n { color: var(--tok-n); }
 .eyebrow { font-family: var(--font-geist-mono), monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
 
-/* Background instrument grid */
-.grid-base, .grid-hot {
-  position: absolute; inset: 0;
-  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-  background-size: 40px 40px;
+/* Backdrop: static ambient light with a fine grain to stop the gradients banding */
+.ambient, .grain { position: fixed; inset: 0; z-index: -10; pointer-events: none; }
+.ambient {
+  background:
+    radial-gradient(1100px 620px at 82% -18%, var(--glow), transparent 70%),
+    radial-gradient(900px 700px at -12% 108%, var(--glow-soft), transparent 70%),
+    radial-gradient(1400px 900px at 50% 45%, color-mix(in srgb, var(--card) 55%, transparent), transparent 75%);
 }
-.grid-base { --line: var(--grid); }
-.grid-hot {
-  --line: var(--grid-hot);
-  opacity: 0; transition: opacity 0.4s;
-  mask-image: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 0%), #000, transparent 70%);
+.grain {
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.grid-hot[data-on] { opacity: 1; }
 
 /* Card spotlight */
 [data-spot] { position: relative; isolation: isolate; transition: border-color 0.2s; }

@@ -100,7 +100,7 @@ export default function Home() {
         <header className="flex h-12 shrink-0 items-center gap-3 border-b">
           <ShieldCheck className="size-5 text-danger" />
           <span className="text-sm font-semibold tracking-[0.2em] uppercase">DepShield</span>
-          <span className="eyebrow hidden border-l pl-3 sm:inline">Dependency triage console</span>
+          <span className="eyebrow hidden border-l pl-3 sm:inline">Dependency Security Console</span>
           <span className="eyebrow ml-auto hidden items-center gap-2 md:flex">
             <span className={`size-1.5 ${running ? "animate-pulse bg-(--signal)" : "bg-(--emerald)"}`} />
             {running ? "Scan in progress" : "Ready"} · npm / OSV.dev
@@ -114,7 +114,7 @@ export default function Home() {
               <h1 className="text-[1.7rem] leading-8 font-semibold tracking-tight">
                 Find the advisories your code can <span className="text-danger">actually reach.</span>
               </h1>
-              <p className="mt-1.5 text-xs text-muted-foreground">Exact versions, checked against OSV.dev, traced to imports, then triaged.</p>
+              <p className="mt-1.5 text-xs text-muted-foreground">Exact versions, checked against OSV.dev, traced to imports, then analyzed.</p>
             </Rise>
             <Rise delay={0.06} className="min-w-0 lg:col-span-8">
               <Panel
@@ -235,7 +235,7 @@ export default function Home() {
                 )}
                 {result?.provider === "heuristic" && (
                   <p className="border-b px-3 py-1.5 text-xs text-warn">
-                    No AI provider answered, so these verdicts are rule-based. Set GEMINI_API_KEY or GROQ_API_KEY in .env.local.
+                    No analysis model answered, so these verdicts are rule-based. Set GEMINI_API_KEY or GROQ_API_KEY in .env.local.
                   </p>
                 )}
                 {error && <p role="alert" className="selectable border-b border-(--signal)/50 bg-(--signal)/10 px-3 py-2 text-sm text-danger">{error}</p>}
@@ -246,7 +246,7 @@ export default function Home() {
                     <Crosshair className={`size-8 ${running ? "animate-pulse text-danger" : "text-faint"}`} />
                     <p className="eyebrow">{running ? "Acquiring target" : error ? "Scan aborted" : "No target locked"}</p>
                     <p className="max-w-xs text-sm text-muted-foreground">
-                      {running ? "Findings appear here when triage completes." : "Pick a preset or enter a repository to see findings and code evidence."}
+                      {running ? "Findings appear here when analysis completes." : "Pick a preset or enter a repository to see findings and code evidence."}
                     </p>
                   </div>
                 )}

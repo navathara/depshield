@@ -8,7 +8,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: "DepShield",
-  description: "Dependency reachability and vulnerability triage console",
+  description: "Dependency reachability and vulnerability analysis console",
 };
 
 // Runs before paint so a stored light preference does not flash dark.

@@ -171,7 +171,7 @@ export async function triage(
   const notes: string[] = [];
 
   if (!advisories.length) {
-    return { overallRiskScore: 0, triageItems: [], provider, note: "No advisories to triage" };
+    return { overallRiskScore: 0, triageItems: [], provider, note: "No advisories to review" };
   }
 
   const input = payload(advisories, usages, hasSource);
@@ -230,6 +230,6 @@ export async function triage(
     overallRiskScore: Math.round(Math.min(100, Math.max(0, output.overallRiskScore))),
     triageItems,
     provider,
-    note: provider === "heuristic" ? `Rule-based triage (${notes.join(", ")})` : `Triaged by ${provider}`,
+    note: provider === "heuristic" ? `Rule-based analysis (${notes.join(", ")})` : `Analyzed by ${provider}`,
   };
 }

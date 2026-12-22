@@ -11,10 +11,9 @@ function modeFor(el: Element): string {
   return "default";
 }
 
-/** Grid lighting, card spotlight and cursor. Writes straight to the DOM: no React renders on pointer movement. */
+/** Ambient backdrop, card spotlight and cursor. Writes straight to the DOM: no React renders on pointer movement. */
 export function Fx() {
   const root = useRef<HTMLDivElement>(null);
-  const grid = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
 
@@ -43,9 +42,6 @@ export function Fx() {
         if (dirty && target) {
           dirty = false;
           host.dataset.cursorMode = modeFor(target);
-          grid.current!.style.setProperty("--gx", `${x}px`);
-          grid.current!.style.setProperty("--gy", `${y}px`);
-          grid.current!.dataset.on = "";
           const card = target.closest<HTMLElement>("[data-spot]");
           if (card) {
             const box = card.getBoundingClientRect();
@@ -76,7 +72,6 @@ export function Fx() {
       const hide = () => {
         seen = false;
         delete host.dataset.cursorMode;
-        delete grid.current!.dataset.on;
         document.documentElement.classList.remove("has-cursor");
       };
       const down = () => (host.dataset.cursorDown = "");
@@ -110,11 +105,8 @@ export function Fx() {
 
   return (
     <div ref={root} aria-hidden>
-      <div className="pointer-events-none fixed inset-0 -z-10">
-        <div className="grid-base" />
-        <div ref={grid} className="grid-hot" />
-        <div className="absolute inset-0 bg-[radial-gradient(900px_420px_at_85%_-10%,var(--glow),transparent)]" />
-      </div>
+      <div className="ambient" />
+      <div className="grain" />
       <div ref={dot} className="cursor-dot" />
       <div ref={ring} className="cursor-ring">
         <span><i /><i /><i /><i /></span>
