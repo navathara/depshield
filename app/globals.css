@@ -3,10 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-/* Tighter spacing for wide-but-short windows, e.g. a 900px screen with browser toolbars. */
-@custom-variant short (@media (min-width: 1200px) and (max-height: 840px));
-/* Single-viewport dashboard only when there is room for it; smaller screens scroll normally. */
-@custom-variant fit (@media (min-width: 1200px) and (min-height: 720px));
+/* Tighter spacing for desktop-width but short windows, e.g. a 900px screen with browser toolbars. */
+@custom-variant short (@media (min-width: 1024px) and (max-height: 840px));
 
 @theme inline {
   --color-background: var(--background);

@@ -55,8 +55,8 @@ export function Timeline({ stages }: { stages: StageState[] }) {
           <div className="scanline h-px w-1/4 bg-linear-to-r from-transparent via-(--signal) to-transparent" />
         </div>
       )}
-      <div className="relative px-1 py-2.5">
-        <div aria-hidden className="absolute top-[1.3rem] right-[10%] left-[10%] hidden h-px bg-border md:block">
+      <div className="relative px-1 py-2.5 short:py-1.5">
+        <div aria-hidden className="absolute top-[1.3rem] short:top-[1.05rem] right-[10%] left-[10%] hidden h-px bg-border md:block">
           <motion.div className="h-px origin-left bg-(--signal)" initial={{ scaleX: 0 }} animate={{ scaleX: progress }} transition={SPRING} />
         </div>
         <ol className="relative grid gap-3 md:grid-cols-5 md:gap-1" aria-live="polite">

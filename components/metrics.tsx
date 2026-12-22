@@ -17,7 +17,7 @@ function Gauge({ score }: { score: number | null }) {
   const band = score === null ? "Awaiting scan" : score >= 70 ? "Severe exposure" : score >= 35 ? "Elevated" : "Low exposure";
   return (
     <div className="flex flex-col items-center">
-      <div className="relative size-32" role="img" aria-label={score === null ? "No risk score yet" : `Risk score ${score} of 100, ${band}`}>
+      <div className="relative size-32 short:size-28" role="img" aria-label={score === null ? "No risk score yet" : `Risk score ${score} of 100, ${band}`}>
         <svg viewBox="0 0 100 100" className="size-full" aria-hidden>
           {Array.from({ length: 31 }, (_, i) => (
             <line key={i} x1="50" y1="1" x2="50" y2={i % 5 ? 3 : 5} stroke="var(--mark)" strokeWidth="0.7" transform={`rotate(${-135 + i * 9} 50 50)`} />
@@ -60,14 +60,14 @@ export function Metrics({ result }: { result: TriageResult | null }) {
 
   return (
     <>
-      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid min-w-0 shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 short:gap-2">
         <Panel id="03" title="Risk score" className="min-w-0">
-          <div className="flex flex-1 items-center justify-center p-2">
+          <div className="flex flex-1 items-center justify-center p-2 short:p-1">
             <Gauge score={result ? result.overallRiskScore : null} />
           </div>
         </Panel>
         <Panel id="04" title="Reachable vs. noise" className="min-w-0">
-          <div className="flex flex-1 flex-col justify-center gap-2 p-3">
+          <div className="flex flex-1 flex-col justify-center gap-2 p-3 short:gap-1.5 short:p-2">
             <div className="flex h-2.5 gap-0.5 bg-muted" aria-hidden>
               {split.filter((s) => s.n).map((s) => (
                 <motion.div
@@ -109,9 +109,9 @@ export function Metrics({ result }: { result: TriageResult | null }) {
             <span className="flex items-center gap-1"><span className="size-2 bg-(--signal)" />Reachable</span>
           </span>
         }
-        className="fit:flex-1"
+        className="lg:flex-1"
       >
-        <div className="flex flex-1 flex-col justify-evenly gap-1.5 px-3 py-2">
+        <div className="flex flex-1 flex-col justify-evenly gap-1.5 px-3 py-2 short:gap-0.5 short:py-1">
           {SEVERITIES.map((sev) => {
             const all = items.filter((x) => x.severity === sev);
             const hot = all.filter((x) => x.reachability === "REACHABLE").length;

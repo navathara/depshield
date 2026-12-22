@@ -96,8 +96,8 @@ export default function Home() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 pb-3 fit:h-dvh fit:overflow-hidden">
-        <header className="flex shrink-0 items-center gap-3 border-b py-3.5 short:py-2">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 pb-3 lg:h-dvh lg:overflow-hidden lg:pb-2.5">
+        <header className="flex shrink-0 items-center gap-3 border-b py-3.5 lg:py-2.5 short:py-1.5">
           <ShieldCheck className="size-5 text-danger" />
           <span className="text-sm font-semibold tracking-[0.2em] uppercase">DepShield</span>
           <span className="eyebrow hidden border-l pl-3 sm:inline">Dependency Security Console</span>
@@ -108,8 +108,8 @@ export default function Home() {
           <div className="ml-auto md:ml-0"><ThemeToggle /></div>
         </header>
 
-        <main className="flex min-h-0 flex-1 flex-col gap-3">
-          <div className="grid shrink-0 gap-3 py-1.5 lg:grid-cols-12 short:py-0">
+        <main className="flex flex-col gap-3 lg:min-h-0 lg:flex-1 short:gap-2">
+          <div className="grid shrink-0 gap-3 py-1.5 lg:grid-cols-12 lg:py-0 short:gap-2">
             <Rise className="hidden flex-col justify-center lg:col-span-4 lg:flex">
               <h1 className="text-[1.7rem] leading-8 font-semibold tracking-tight">
                 Find the advisories your code can <span className="text-danger">actually reach.</span>
@@ -132,7 +132,7 @@ export default function Home() {
                   </div>
                 }
               >
-                <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="p-3">
+                <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="p-3 short:p-2">
                   {tab === "repo" ? (
                     <>
                       <form
@@ -201,15 +201,15 @@ export default function Home() {
             <Timeline key={run} stages={stages} />
           </Rise>
 
-          <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-12 fit:grid-rows-[minmax(0,1fr)]">
-            <Rise delay={0.18} className="flex min-w-0 flex-col gap-3 lg:col-span-5 fit:overflow-x-hidden fit:overflow-y-auto">
+          <div className="grid gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] short:gap-2">
+            <Rise delay={0.18} className="flex min-w-0 flex-col gap-3 lg:col-span-5 lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto short:gap-2">
               <Metrics key={`m${run}`} result={result} />
             </Rise>
-            <Rise delay={0.24} className="flex min-h-0 min-w-0 flex-col lg:col-span-7">
+            <Rise delay={0.24} className="flex min-w-0 flex-col lg:col-span-7 lg:min-h-0">
               <Panel
                 id="06"
                 title="Findings + evidence"
-                className="min-h-64 flex-1 fit:min-h-0"
+                className="min-h-64 flex-1 lg:min-h-0"
                 aside={
                   <div className="flex flex-wrap gap-2">
                     <Magnetic>
@@ -242,7 +242,7 @@ export default function Home() {
                 {result ? (
                   <Findings key={`f${run}`} items={result.triageItems} />
                 ) : (
-                  <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+                  <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto p-8 text-center short:p-4">
                     <Crosshair className={`size-8 ${running ? "animate-pulse text-danger" : "text-faint"}`} />
                     <p className="eyebrow">{running ? "Acquiring target" : error ? "Scan aborted" : "No target locked"}</p>
                     <p className="max-w-xs text-sm text-muted-foreground">
