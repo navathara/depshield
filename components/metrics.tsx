@@ -60,7 +60,7 @@ export function Metrics({ result }: { result: TriageResult | null }) {
 
   return (
     <>
-      <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
         <Panel id="03" title="Risk score" className="min-w-0">
           <div className="flex flex-1 items-center justify-center p-2">
             <Gauge score={result ? result.overallRiskScore : null} />
@@ -89,10 +89,10 @@ export function Metrics({ result }: { result: TriageResult | null }) {
                 </div>
               ))}
             </dl>
-            <dl className="grid grid-cols-3 gap-2 border-t pt-2">
+            <dl className="flex flex-wrap justify-between gap-x-2 gap-y-1 border-t pt-2">
               {([["Packages", result?.totalDeps], ["Advisories", result?.totalAdvisories], ["Reviewed", result && items.length]] as const).map(([k, v]) => (
                 <div key={k} className="min-w-0">
-                  <dt className="eyebrow truncate tracking-[0.08em]!">{k}</dt>
+                  <dt className="eyebrow tracking-normal!">{k}</dt>
                   <dd className="font-mono text-base">{value(v ?? 0)}</dd>
                 </div>
               ))}

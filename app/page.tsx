@@ -202,7 +202,7 @@ export default function Home() {
           </Rise>
 
           <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-12 fit:grid-rows-[minmax(0,1fr)]">
-            <Rise delay={0.18} className="flex min-w-0 flex-col gap-3 lg:col-span-5 fit:overflow-y-auto">
+            <Rise delay={0.18} className="flex min-w-0 flex-col gap-3 lg:col-span-5 fit:overflow-x-hidden fit:overflow-y-auto">
               <Metrics key={`m${run}`} result={result} />
             </Rise>
             <Rise delay={0.24} className="flex min-h-0 min-w-0 flex-col lg:col-span-7">
