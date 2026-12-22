@@ -1,10 +1,13 @@
 "use client";
 
-import { Check, Copy, Download, Loader2, ShieldCheck } from "lucide-react";
+import { MotionConfig, motion } from "framer-motion";
+import { Check, Copy, Crosshair, Download, Loader2, ShieldCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import { Findings, sortItems, useCopy } from "@/components/findings";
 import { Metrics } from "@/components/metrics";
-import { Rise } from "@/components/motion";
+import { Magnetic, Rise, SPRING } from "@/components/motion";
+import { Panel } from "@/components/panel";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Timeline, type StageState } from "@/components/timeline";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,10 +16,15 @@ import { allFixCommands, toMarkdown } from "@/lib/report";
 import type { StreamEvent, TriageResult } from "@/lib/types";
 
 const PRESETS = [
-  { repo: "shadcn-ui/taxonomy", note: "High Risk" },
-  { repo: "sahat/hackathon-starter", note: "Noise Filtered" },
-  { repo: "ai/nanoid", note: "Clean" },
+  { repo: "shadcn-ui/taxonomy", note: "High Risk", dot: "bg-(--signal)" },
+  { repo: "sahat/hackathon-starter", note: "Noise Filtered", dot: "bg-(--amber)" },
+  { repo: "ai/nanoid", note: "Clean", dot: "bg-(--emerald)" },
 ];
+
+const TABS = [
+  ["repo", "Repository URL"],
+  ["lockfile", "Paste package-lock.json"],
+] as const;
 
 export default function Home() {
   const [tab, setTab] = useState<"repo" | "lockfile">("repo");
@@ -85,112 +93,168 @@ export default function Home() {
   }
 
   const commands = result ? allFixCommands(result.triageItems) : [];
-  const tabClass = (on: boolean) =>
-    `cursor-pointer border-b-2 px-1 pb-2 text-sm ${on ? "border-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`;
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-10">
-      <Rise>
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="size-5" />
-          <span className="text-sm font-medium">DepShield</span>
-        </div>
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight">Find the advisories your code can actually reach.</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Resolves exact npm versions, checks them against OSV.dev, searches the source for imports, then triages each finding.
-        </p>
-      </Rise>
+    <MotionConfig reducedMotion="user">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 pb-3 fit:h-dvh fit:overflow-hidden">
+        <header className="flex h-12 shrink-0 items-center gap-3 border-b">
+          <ShieldCheck className="size-5 text-danger" />
+          <span className="text-sm font-semibold tracking-[0.2em] uppercase">DepShield</span>
+          <span className="eyebrow hidden border-l pl-3 sm:inline">Dependency triage console</span>
+          <span className="eyebrow ml-auto hidden items-center gap-2 md:flex">
+            <span className={`size-1.5 ${running ? "animate-pulse bg-(--signal)" : "bg-(--emerald)"}`} />
+            {running ? "Scan in progress" : "Ready"} · npm / OSV.dev
+          </span>
+          <div className="ml-auto md:ml-0"><ThemeToggle /></div>
+        </header>
 
-      <Rise delay={0.08} className="rounded-lg border bg-card p-4">
-        <div className="flex gap-5 border-b" role="tablist">
-          <button role="tab" aria-selected={tab === "repo"} className={tabClass(tab === "repo")} onClick={() => setTab("repo")}>Repository URL</button>
-          <button role="tab" aria-selected={tab === "lockfile"} className={tabClass(tab === "lockfile")} onClick={() => setTab("lockfile")}>Paste package-lock.json</button>
-        </div>
-        {tab === "repo" ? (
-          <>
-            <form
-              className="mt-4 flex gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                analyze({ repoUrl: url });
-              }}
-            >
-              <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://github.com/owner/repo" aria-label="GitHub repository URL" className="h-10 font-mono" />
-              <Button type="submit" className="h-10 cursor-pointer" disabled={running || !url.trim()}>
-                {running && <Loader2 className="animate-spin" />}
-                Analyze
-              </Button>
-            </form>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
-                <Button
-                  key={p.repo}
-                  variant="outline"
-                  size="sm"
-                  disabled={running}
-                  className="cursor-pointer"
-                  onClick={() => {
-                    const full = `https://github.com/${p.repo}`;
-                    setUrl(full);
-                    analyze({ repoUrl: full });
-                  }}
-                >
-                  <span className="font-mono text-xs">{p.repo}</span>
-                  <span className="text-muted-foreground">{p.note}</span>
-                </Button>
-              ))}
-            </div>
-          </>
-        ) : (
-          <form
-            className="mt-4 space-y-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              analyze({ lockfile });
-            }}
-          >
-            <Textarea value={lockfile} onChange={(e) => setLockfile(e.target.value)} placeholder='{ "lockfileVersion": 3, "packages": { ... } }' aria-label="package-lock.json contents" className="field-sizing-fixed h-40 font-mono text-xs" />
-            <p className="text-xs text-muted-foreground">Without source files, reachability cannot be verified. Production dependencies are assumed reachable.</p>
-            <Button type="submit" className="cursor-pointer" disabled={running || !lockfile.trim()}>
-              {running && <Loader2 className="animate-spin" />}
-              Analyze lockfile
-            </Button>
-          </form>
-        )}
-      </Rise>
+        <main className="flex min-h-0 flex-1 flex-col gap-3">
+          <div className="grid shrink-0 gap-3 lg:grid-cols-12">
+            <Rise className="hidden flex-col justify-center lg:col-span-4 lg:flex">
+              <h1 className="text-[1.7rem] leading-8 font-semibold tracking-tight">
+                Find the advisories your code can <span className="text-danger">actually reach.</span>
+              </h1>
+              <p className="mt-1.5 text-xs text-muted-foreground">Exact versions, checked against OSV.dev, traced to imports, then triaged.</p>
+            </Rise>
+            <Rise delay={0.06} className="min-w-0 lg:col-span-8">
+              <Panel
+                id="01"
+                title="Scan target"
+                className="h-full"
+                aside={
+                  <div className="flex flex-wrap" role="tablist">
+                    {TABS.map(([id, label]) => (
+                      <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`relative cursor-pointer px-3 py-1 text-xs ${tab === id ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                        {tab === id && <motion.span layoutId="input-pill" transition={SPRING} className="absolute inset-0 border border-(--signal)/50 bg-(--signal)/10" />}
+                        <span className="relative">{label}</span>
+                      </button>
+                    ))}
+                  </div>
+                }
+              >
+                <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="p-3">
+                  {tab === "repo" ? (
+                    <>
+                      <form
+                        className="flex gap-2"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          analyze({ repoUrl: url });
+                        }}
+                      >
+                        <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://github.com/owner/repo" aria-label="GitHub repository URL" className="h-9 bg-well font-mono" />
+                        <Magnetic>
+                          <Button type="submit" className="h-9 cursor-pointer px-5" disabled={running || !url.trim()}>
+                            {running ? <Loader2 className="animate-spin" /> : <Crosshair />}
+                            Analyze
+                          </Button>
+                        </Magnetic>
+                      </form>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="eyebrow mr-1">Presets</span>
+                        {PRESETS.map((preset) => (
+                          <Button
+                            key={preset.repo}
+                            variant="outline"
+                            size="sm"
+                            disabled={running}
+                            className="h-auto min-h-7 cursor-pointer flex-wrap"
+                            onClick={() => {
+                              const full = `https://github.com/${preset.repo}`;
+                              setUrl(full);
+                              analyze({ repoUrl: full });
+                            }}
+                          >
+                            <span className={`size-1.5 ${preset.dot}`} />
+                            <span className="text-xs">{preset.note}</span>
+                            <span className="font-mono text-xs text-muted-foreground">{preset.repo}</span>
+                          </Button>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <form
+                      className="space-y-2"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        analyze({ lockfile });
+                      }}
+                    >
+                      <Textarea value={lockfile} onChange={(e) => setLockfile(e.target.value)} placeholder='{ "lockfileVersion": 3, "packages": { ... } }' aria-label="package-lock.json contents" className="field-sizing-fixed h-14 min-h-14 bg-well font-mono text-xs" />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs text-muted-foreground">Without source files, reachability cannot be verified. Production dependencies are assumed reachable.</p>
+                        <Magnetic>
+                          <Button type="submit" className="cursor-pointer" disabled={running || !lockfile.trim()}>
+                            {running ? <Loader2 className="animate-spin" /> : <Crosshair />}
+                            Analyze lockfile
+                          </Button>
+                        </Magnetic>
+                      </div>
+                    </form>
+                  )}
+                </motion.div>
+              </Panel>
+            </Rise>
+          </div>
 
-      {run > 0 && <Timeline key={run} stages={stages} />}
-      {error && <p role="alert" className="rounded-lg border border-red-900 bg-card p-4 text-sm text-red-400">{error}</p>}
-
-      {result && (
-        <section key={`r${run}`} className="space-y-4">
-          <Metrics result={result} />
-          <Rise delay={0.2} className="flex flex-wrap items-center justify-between gap-3">
-            <p className="tabular font-mono text-xs text-muted-foreground">
-              {result.source} · {result.sha.slice(0, 7)} · {result.provider}
-              {result.cached && " · cached"}
-            </p>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" className="cursor-pointer" disabled={!commands.length} onClick={() => copy(commands.join("\n"))}>
-                {copyState === "copied" ? <Check /> : <Copy />}
-                {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy All Fix Commands"}
-              </Button>
-              <Button variant="outline" size="sm" className="cursor-pointer" onClick={() => download(result)}>
-                <Download />
-                Download Report (.md)
-              </Button>
-            </div>
+          <Rise delay={0.12} className="shrink-0">
+            <Timeline key={run} stages={stages} />
           </Rise>
-          {result.provider === "heuristic" && (
-            <p className="rounded-lg border border-amber-900 bg-card p-3 text-sm text-amber-300">
-              No AI provider answered, so these verdicts are rule-based. Set GEMINI_API_KEY or GROQ_API_KEY in .env.local.
-            </p>
-          )}
-          <Rise delay={0.28}>
-            <Findings items={result.triageItems} />
-          </Rise>
-        </section>
-      )}
-    </main>
+
+          <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-12 fit:grid-rows-[minmax(0,1fr)]">
+            <Rise delay={0.18} className="flex min-w-0 flex-col gap-3 lg:col-span-5 fit:overflow-y-auto">
+              <Metrics key={`m${run}`} result={result} />
+            </Rise>
+            <Rise delay={0.24} className="flex min-h-0 min-w-0 flex-col lg:col-span-7">
+              <Panel
+                id="06"
+                title="Findings + evidence"
+                className="min-h-64 flex-1 fit:min-h-0"
+                aside={
+                  <div className="flex flex-wrap gap-2">
+                    <Magnetic>
+                      <Button variant="outline" size="sm" className="cursor-pointer" disabled={!commands.length} onClick={() => copy(commands.join("\n"))}>
+                        {copyState === "copied" ? <Check /> : <Copy />}
+                        {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy All Fix Commands"}
+                      </Button>
+                    </Magnetic>
+                    <Magnetic>
+                      <Button variant="outline" size="sm" className="cursor-pointer" disabled={!result} onClick={() => result && download(result)}>
+                        <Download />
+                        Download Report (.md)
+                      </Button>
+                    </Magnetic>
+                  </div>
+                }
+              >
+                {result && (
+                  <p className="tabular border-b px-3 py-1 font-mono text-[11px] break-words text-faint">
+                    {result.source} · {result.sha.slice(0, 7)} · {result.provider}
+                    {result.cached && " · cached"}
+                  </p>
+                )}
+                {result?.provider === "heuristic" && (
+                  <p className="border-b px-3 py-1.5 text-xs text-warn">
+                    No AI provider answered, so these verdicts are rule-based. Set GEMINI_API_KEY or GROQ_API_KEY in .env.local.
+                  </p>
+                )}
+                {error && <p role="alert" className="selectable border-b border-(--signal)/50 bg-(--signal)/10 px-3 py-2 text-sm text-danger">{error}</p>}
+                {result ? (
+                  <Findings key={`f${run}`} items={result.triageItems} />
+                ) : (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+                    <Crosshair className={`size-8 ${running ? "animate-pulse text-danger" : "text-faint"}`} />
+                    <p className="eyebrow">{running ? "Acquiring target" : error ? "Scan aborted" : "No target locked"}</p>
+                    <p className="max-w-xs text-sm text-muted-foreground">
+                      {running ? "Findings appear here when triage completes." : "Pick a preset or enter a repository to see findings and code evidence."}
+                    </p>
+                  </div>
+                )}
+              </Panel>
+            </Rise>
+          </div>
+        </main>
+      </div>
+    </MotionConfig>
   );
 }

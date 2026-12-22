@@ -1,19 +1,19 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronRight, Copy } from "lucide-react";
+import { Check, ChevronRight, Copy, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type { Reachability, Severity, Snippet, TriageItem } from "@/lib/types";
-import { EASE } from "./motion";
+import { EASE, Magnetic, SPRING } from "./motion";
 
 export const SEVERITY_ORDER: Severity[] = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"];
 const SEV_COLOR: Record<Severity, string> = {
-  CRITICAL: "text-red-400", HIGH: "text-orange-400", MEDIUM: "text-amber-300", LOW: "text-zinc-300", UNKNOWN: "text-zinc-500",
+  CRITICAL: "text-danger", HIGH: "text-danger", MEDIUM: "text-warn", LOW: "text-muted-foreground", UNKNOWN: "text-faint",
 };
-const REACH: Record<Reachability, { label: string; cls: string }> = {
-  REACHABLE: { label: "Reachable", cls: "border-red-900 text-red-400" },
-  DEV_ONLY: { label: "Dev only", cls: "border-amber-900 text-amber-300" },
-  LIKELY_NOISE: { label: "Likely noise", cls: "border-zinc-700 text-zinc-400" },
+const REACH: Record<Reachability, { label: string; cls: string; bar: string }> = {
+  REACHABLE: { label: "Reachable", cls: "border-(--signal)/50 text-danger", bar: "bg-(--signal)" },
+  DEV_ONLY: { label: "Dev only", cls: "border-(--amber)/50 text-warn", bar: "bg-(--amber)" },
+  LIKELY_NOISE: { label: "Likely noise", cls: "border-(--emerald)/50 text-ok", bar: "bg-(--emerald)" },
 };
 
 export function advisoryUrl(id: string) {
@@ -53,12 +53,12 @@ function Code({ snippet }: { snippet: Snippet }) {
   const lines = snippet.code.split("\n");
   const first = snippet.line > 1 ? snippet.line - 1 : 1;
   return (
-    <div className="overflow-hidden rounded-md border bg-background">
+    <div className="overflow-hidden border bg-well">
       <div className="tabular border-b px-3 py-1.5 font-mono text-xs text-muted-foreground">{snippet.file}:{snippet.line}</div>
       <pre className="overflow-x-auto py-2 font-mono text-xs leading-5">
         {lines.map((l, i) => (
-          <div key={i} className={`flex px-3 ${first + i === snippet.line ? "bg-zinc-800/60" : ""}`}>
-            <span className="tabular w-10 shrink-0 text-zinc-600 select-none">{first + i}</span>
+          <div key={i} className={`flex px-3 ${first + i === snippet.line ? "bg-(--signal)/10" : ""}`}>
+            <span className="tabular w-10 shrink-0 text-faint select-none">{first + i}</span>
             <code>{highlight(l)}</code>
           </div>
         ))}
@@ -67,22 +67,23 @@ function Code({ snippet }: { snippet: Snippet }) {
   );
 }
 
-function Row({ item }: { item: TriageItem }) {
-  const [open, setOpen] = useState(false);
+function Row({ item, open, onToggle }: { item: TriageItem; open: boolean; onToggle: () => void }) {
   const { state, copy } = useCopy();
   const runnable = !item.fixCommand.startsWith("#");
   return (
-    <li className="border-b last:border-b-0">
+    <motion.li layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25, ease: EASE }} className="relative border-b last:border-b-0">
+      <span aria-hidden className={`absolute inset-y-0 left-0 w-0.5 ${open ? REACH[item.reachability].bar : ""}`} />
       <button
-        onClick={() => setOpen(!open)}
+        data-row
+        onClick={onToggle}
         aria-expanded={open}
-        className="grid w-full cursor-pointer grid-cols-[1rem_1fr_auto] items-center gap-3 px-4 py-3 text-left text-sm hover:bg-zinc-900 md:grid-cols-[1rem_2fr_2fr_6rem_8rem]"
+        className="grid w-full cursor-pointer grid-cols-[1rem_1fr_auto] items-center gap-3 px-3 py-2 text-left text-sm transition-colors hover:bg-muted/60 sm:grid-cols-[1rem_minmax(0,1.3fr)_minmax(0,1.4fr)_5rem_6.5rem]"
       >
-        <motion.span animate={{ rotate: open ? 90 : 0 }}><ChevronRight className="size-4 text-muted-foreground" /></motion.span>
+        <motion.span animate={{ rotate: open ? 90 : 0 }}><ChevronRight className="size-4 text-faint" /></motion.span>
         <span className="truncate font-medium">{item.package} <span className="tabular font-mono text-xs text-muted-foreground">{item.version}</span></span>
-        <span className="tabular hidden truncate font-mono text-xs text-muted-foreground md:block">{item.advisoryId}</span>
-        <span className={`hidden text-xs font-medium md:block ${SEV_COLOR[item.severity]}`}>{item.severity}</span>
-        <span className={`justify-self-end rounded border px-2 py-0.5 text-xs ${REACH[item.reachability].cls}`}>{REACH[item.reachability].label}</span>
+        <span className="tabular hidden truncate font-mono text-xs text-muted-foreground sm:block">{item.advisoryId}</span>
+        <span className={`hidden font-mono text-[11px] tracking-wider sm:block ${SEV_COLOR[item.severity]}`}>{item.severity}</span>
+        <span className={`justify-self-end border px-1.5 py-0.5 text-xs whitespace-nowrap ${REACH[item.reachability].cls}`}>{REACH[item.reachability].label}</span>
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -93,27 +94,29 @@ function Row({ item }: { item: TriageItem }) {
             transition={{ duration: 0.35, ease: EASE }}
             className="overflow-hidden"
           >
-            <div className="space-y-3 px-4 pt-1 pb-4 md:pl-11">
-              <p className="max-w-3xl text-sm text-zinc-300">{item.rationale}</p>
+            <div className="space-y-2 px-3 pt-1 pb-3 sm:pl-10">
+              <p className="selectable text-sm">{item.rationale}</p>
               <p className="text-xs text-muted-foreground">
                 Severity <span className={SEV_COLOR[item.severity]}>{item.severity}</span>. Upgrade breaking-change risk: {item.breakingChangeRisk}.{" "}
                 <a href={advisoryUrl(item.advisoryId)} target="_blank" rel="noreferrer" className="tabular font-mono underline underline-offset-2">{item.advisoryId}</a>
               </p>
               {item.snippet ? <Code snippet={item.snippet} /> : <p className="font-mono text-xs text-muted-foreground">{item.evidence}</p>}
-              <div className="flex items-center gap-2 rounded-md border bg-background py-1.5 pr-1.5 pl-3">
+              <div className="flex items-center gap-2 border bg-well py-1 pr-1 pl-3">
                 <code className="tabular flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap">{item.fixCommand}</code>
                 {runnable && (
-                  <button onClick={() => copy(item.fixCommand)} className="flex cursor-pointer items-center gap-1.5 rounded border px-2 py-1 text-xs hover:bg-zinc-800">
-                    {state === "copied" ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-                    {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}
-                  </button>
+                  <Magnetic>
+                    <button onClick={() => copy(item.fixCommand)} className="flex cursor-pointer items-center gap-1.5 border bg-card px-2 py-1 text-xs hover:bg-muted">
+                      {state === "copied" ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                      {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}
+                    </button>
+                  </Magnetic>
                 )}
               </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </li>
+    </motion.li>
   );
 }
 
@@ -125,12 +128,46 @@ export function sortItems(items: TriageItem[]) {
   );
 }
 
+const key = (i: TriageItem) => `${i.package}@${i.version}:${i.advisoryId}`;
+const FILTERS = ["ALL", "REACHABLE", "DEV_ONLY", "LIKELY_NOISE"] as const;
+
 export function Findings({ items }: { items: TriageItem[] }) {
+  const sorted = sortItems(items);
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("ALL");
+  // The top finding starts open so code evidence is visible immediately.
+  const [open, setOpen] = useState<Set<string>>(() => new Set(sorted.slice(0, 1).map(key)));
   if (!items.length)
-    return <p className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">OSV.dev reports no known advisories for the analyzed package versions.</p>;
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
+        <ShieldCheck className="size-8 text-ok" />
+        <p className="text-sm">OSV.dev reports no known advisories for the analyzed package versions.</p>
+      </div>
+    );
+  const shown = sorted.filter((i) => filter === "ALL" || i.reachability === filter);
+  const toggle = (k: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(k)) next.add(k);
+      return next;
+    });
   return (
-    <ul className="overflow-hidden rounded-lg border bg-card">
-      {sortItems(items).map((i) => <Row key={`${i.package}@${i.version}:${i.advisoryId}`} item={i} />)}
-    </ul>
+    <>
+      <div className="flex flex-wrap gap-1 border-b px-2 py-1" role="group" aria-label="Filter findings">
+        {FILTERS.map((f) => (
+          <button key={f} data-pill aria-pressed={filter === f} onClick={() => setFilter(f)} className={`relative cursor-pointer px-2.5 py-1 text-xs ${filter === f ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+            {filter === f && <motion.span layoutId="filter-pill" transition={SPRING} className="absolute inset-0 border bg-muted" />}
+            <span className="relative">
+              {f === "ALL" ? "All" : REACH[f].label} <span className="tabular font-mono text-faint">{f === "ALL" ? items.length : items.filter((i) => i.reachability === f).length}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <motion.ul layoutScroll className="min-h-0 flex-1 overflow-y-auto">
+        <AnimatePresence initial={false} mode="popLayout">
+          {shown.map((i) => <Row key={key(i)} item={i} open={open.has(key(i))} onToggle={() => toggle(key(i))} />)}
+        </AnimatePresence>
+        {!shown.length && <li className="p-4 text-sm text-muted-foreground">No findings in this group.</li>}
+      </motion.ul>
+    </>
   );
 }
