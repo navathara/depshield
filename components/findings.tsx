@@ -54,10 +54,10 @@ function Code({ snippet }: { snippet: Snippet }) {
   const first = snippet.line > 1 ? snippet.line - 1 : 1;
   return (
     <div className="overflow-hidden border bg-well">
-      <div className="tabular border-b px-3 py-1.5 font-mono text-xs text-muted-foreground">{snippet.file}:{snippet.line}</div>
-      <pre className="overflow-x-auto py-2 font-mono text-xs leading-5">
+      <div className="tabular border-b px-4 py-2 font-mono text-xs break-all text-muted-foreground">{snippet.file}:{snippet.line}</div>
+      <pre className="overflow-x-auto py-3 font-mono text-xs leading-6 short:py-2 short:leading-5">
         {lines.map((l, i) => (
-          <div key={i} className={`flex px-3 ${first + i === snippet.line ? "bg-(--signal)/10" : ""}`}>
+          <div key={i} className={`flex px-4 ${first + i === snippet.line ? "bg-(--signal)/10" : ""}`}>
             <span className="tabular w-10 shrink-0 text-faint select-none">{first + i}</span>
             <code>{highlight(l)}</code>
           </div>
@@ -94,8 +94,8 @@ function Row({ item, open, onToggle }: { item: TriageItem; open: boolean; onTogg
             transition={{ duration: 0.35, ease: EASE }}
             className="overflow-hidden"
           >
-            <div className="space-y-2 px-3 pt-1 pb-3 sm:pl-10">
-              <p className="selectable text-sm">{item.rationale}</p>
+            <div className="space-y-3 px-4 pt-2 pb-4 sm:pl-10 short:space-y-2 short:pt-1 short:pb-3">
+              <p className="selectable text-sm leading-6">{item.rationale}</p>
               <p className="text-xs text-muted-foreground">
                 Severity <span className={SEV_COLOR[item.severity]}>{item.severity}</span>. Upgrade breaking-change risk: {item.breakingChangeRisk}.{" "}
                 <a href={advisoryUrl(item.advisoryId)} target="_blank" rel="noreferrer" className="tabular font-mono underline underline-offset-2">{item.advisoryId}</a>

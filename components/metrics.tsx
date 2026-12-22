@@ -60,13 +60,13 @@ export function Metrics({ result }: { result: TriageResult | null }) {
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-[2fr_3fr]">
-        <Panel id="03" title="Risk score">
+      <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <Panel id="03" title="Risk score" className="min-w-0">
           <div className="flex flex-1 items-center justify-center p-2">
             <Gauge score={result ? result.overallRiskScore : null} />
           </div>
         </Panel>
-        <Panel id="04" title="Reachable vs. noise">
+        <Panel id="04" title="Reachable vs. noise" className="min-w-0">
           <div className="flex flex-1 flex-col justify-center gap-2 p-3">
             <div className="flex h-2.5 gap-0.5 bg-muted" aria-hidden>
               {split.filter((s) => s.n).map((s) => (

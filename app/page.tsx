@@ -97,7 +97,7 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 pb-3 fit:h-dvh fit:overflow-hidden">
-        <header className="flex h-12 shrink-0 items-center gap-3 border-b">
+        <header className="flex shrink-0 items-center gap-3 border-b py-3.5 short:py-2">
           <ShieldCheck className="size-5 text-danger" />
           <span className="text-sm font-semibold tracking-[0.2em] uppercase">DepShield</span>
           <span className="eyebrow hidden border-l pl-3 sm:inline">Dependency Security Console</span>
@@ -109,7 +109,7 @@ export default function Home() {
         </header>
 
         <main className="flex min-h-0 flex-1 flex-col gap-3">
-          <div className="grid shrink-0 gap-3 lg:grid-cols-12">
+          <div className="grid shrink-0 gap-3 py-1.5 lg:grid-cols-12 short:py-0">
             <Rise className="hidden flex-col justify-center lg:col-span-4 lg:flex">
               <h1 className="text-[1.7rem] leading-8 font-semibold tracking-tight">
                 Find the advisories your code can <span className="text-danger">actually reach.</span>
