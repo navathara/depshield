@@ -1,32 +1,39 @@
 # DepShield
 
-Dependency reachability and vulnerability triage for public npm repositories.
+> **Find the dependency vulnerabilities your code can actually reach.**
 
-## Run
+**Live Console:** https://depshield.app
 
-```sh
+DepShield is an open-source dependency security and reachability console for npm projects. It checks your exact dependency versions against **OSV.dev**, searches your source files for active `import` and `require` calls, and uses **Google Gemini** (with a **Groq** backup) to separate real **Reachable** risks from **Likely noise**.
+
+## Key Features
+* **5-Stage Live Pipeline:** Streams real-time progress across GitHub fetching, OSV.dev advisory lookup, import scanning, and AI analysis.
+* **Ground-Truth Advisories:** Checks `package-lock.json`, `pnpm-lock.yaml`, or `package.json` directly against the OSV.dev database.
+* **Code-Level Evidence:** Pinpoints the exact `file:line` snippets where vulnerable packages are imported.
+* **One-Click Fixes:** Copy upgrade commands in one click or download a full Markdown audit report.
+* **Offline Lockfile Mode:** Paste a raw `package-lock.json` directly into the app without needing a GitHub link.
+
+## Local Setup
+
+Install dependencies and start the server:
+
+```bash
 npm install
 npm run dev
 ```
 
-Set these in `.env.local`, then restart:
+Add these environment variables to `.env.local` and restart:
 
-| Variable | Purpose |
-| --- | --- |
-| `GITHUB_TOKEN` | GitHub REST API access (without it, the anonymous limit is 60 requests per hour) |
-| `GEMINI_API_KEY` | Primary triage model |
-| `GEMINI_MODEL` | Optional, defaults to `gemini-3.5-flash-lite` |
-| `GROQ_API_KEY` | Fallback triage (`openai/gpt-oss-120b`) |
+* `GITHUB_TOKEN`: Increases GitHub API limits beyond the 60 requests/hour anonymous cap.
+* `GEMINI_API_KEY`: Primary model key for finding analysis.
+* `GEMINI_MODEL`: Optional model override (defaults to `gemini-3.5-flash-lite`).
+* `GROQ_API_KEY`: Backup model key (`openai/gpt-oss-120b`).
 
-If neither model answers, verdicts are rule-based and the UI says so.
+If neither AI key responds, DepShield falls back to rule-based checks and notes it in the UI.
 
-## Limits
-
-- Reachability means "a source file imports the package". There is no call-graph analysis, so
-  the import may sit in unused code, and a transitive package reached through a parent shows as noise.
-- Only 25 advisories are fetched and triaged, direct and production dependencies first.
-- Up to 300 source files are scanned.
-- Lockfiles: `package-lock.json` and `pnpm-lock.yaml`. Without either, `package.json` ranges are
-  resolved against the npm registry (direct dependencies only). `yarn.lock` is not parsed.
-- Fix commands are generated from OSV data, not by the model. Review major-version upgrades and overrides.
-- The cache is in memory and clears on restart.
+## Current Limits
+* **File-Level Detection:** Reachability checks whether a source file imports the package, without full AST call-graph tracing.
+* **Scan Caps:** Reviews up to 25 advisories (prioritizing direct production dependencies) and scans up to 300 source files per run.
+* **Supported Files:** Reads `package-lock.json` and `pnpm-lock.yaml`, or resolves `package.json` ranges via npm (`yarn.lock` is unsupported).
+* **Deterministic Commands:** Fix commands come directly from OSV.dev patch versions; review major upgrades before applying.
+* **In-Memory Cache:** Results are cached per repository and latest commit, clearing automatically on server restart.
